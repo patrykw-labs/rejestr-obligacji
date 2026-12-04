@@ -26,6 +26,9 @@ const server = http.createServer((req, res) => {
 });
 
 // [adres, opis, selektor, który musi się pojawić, tekst, który musi być w widoku]
+// seria OTS z oferty poprzedniego miesiąca archiwum — 3-miesięczna, więc stały kod szybko by się zestarzał (wykup)
+const ARCH = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "months.json"), "utf8"));
+const OTS_PREV = ARCH[Object.keys(ARCH).sort().slice(-2)[0]].series.OTS.code;
 const CASES = [
   ["#oferta", "Oferta miesiąca", "main table", "§ 1"],
   ["#oferta&m=2022-10", "Oferta miesiąca z adresu (link z kanału)", "main table", "październik 2022"],
@@ -52,7 +55,7 @@ const CASES = [
   ["#zamiana&k=COI1129&n=50&tt=EDO&bd=12&ike=1", "Kalkulator — COI w IKE", "#z-out .verdict", "IKE"],
   ["#zamiana&k=DOR0627&n=30&tt=EDO&bd=12", "Kalkulator — DOR (stopa NBP)", "#z-out .verdict", "stopie referencyjnej NBP"],
   ["#zamiana&k=ROR0527&n=100&tt=ROR&bd=12", "Kalkulator — ROR na ROR", "#z-out .verdict", "ROR"],
-  ["#zamiana&k=OTS1226&n=100&tt=EDO&bd=12", "Kalkulator — OTS", "#z-out .verdict", "OTS"],
+  [`#zamiana&k=${OTS_PREV}&n=100&tt=EDO&bd=12`, "Kalkulator — OTS", "#z-out .verdict", "OTS"],
   ["#zamiana&k=EDO0434&n=100&tt=OTS&bd=12&h=3", "Kalkulator — zamiana na OTS", "#z-out .verdict", "100,00 zł"],
   ["#zamiana&k=EDO0127&n=40&tt=EDO&bd=12", "Kalkulator — EDO sprzed 2019", "#z-out .verdict", "EDO0127"],
   ["#zamiana&pf=EDO0127~40~10,EDO0434~100~15,COI1129~50~20,DOR0627~30~5&tt=EDO&bd=12", "Kalkulator — portfel", "#z-out .verdict", "Serie w portfelu"],

@@ -246,10 +246,12 @@ eq("ROR: liczba nowych sztuk = (wykup + konto) / 99,90", rw12[0].newCount,
   Math.floor((10000 + rc12.months[5].keep - 10000 + Z.couponAmount("ROR", rc12.oldRates[11], true) * 100 * 0.81 - rc12.paidCoupons) / 99.9));
 eq("ROR: na koniec okresu wartość = wykup + konto (bez sztucznego zysku z ceny zamiany)", r2(rc.months[6].keep), r2(rc.months[5].keep + Z.couponAmount("ROR", rc.oldRates[11], true) * 100 * 0.81), 0.011);
 // zamiana EDO → ROR: kupony ROR co miesiąc na konto, stopa ze scenariusza NBP
+// historia NBP ucięta do 11.2026, żeby test nie zależał od tego, ile miesięcy ma już archiwum
+const nbpTo1126 = Object.fromEntries(Object.entries(nbpHist).filter(([k]) => k <= "2026-11"));
 const toRor = Z.compare(Object.assign({}, rorBase, { old: { type: "EDO", rate1: 6.8, margin: 1.5, fee: 2, purchase: "2024-04", count: 10 },
-  target: { type: "ROR", rate1: 4, margin: 0, fee: 0.5 }, nbpFuture: 2 }));
+  target: { type: "ROR", rate1: 4, margin: 0, fee: 0.5 }, nbpFuture: 2, nbpHistory: nbpTo1126 }));
 eq("cel ROR: okres w miesiącu z archiwum — NBP z archiwum", +(toRor.targetRates[2] * 100).toFixed(2), 3.75);
-eq("cel ROR: okres po archiwum (12.2026) — NBP ze scenariusza", +(toRor.targetRates[7] * 100).toFixed(2), 2);
+eq("cel ROR: okres po historii NBP (12.2026) — NBP ze scenariusza", +(toRor.targetRates[7] * 100).toFixed(2), 2);
 
 // ---------------------------------------------------------------------------
 // 5. Serie sprzed 2019 r. (data/przed-2019.json): CPI z GUS i parametry z listów emisyjnych

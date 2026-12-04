@@ -4,9 +4,9 @@
 
 Niczego nie zapisuje. Sprawdza:
   - czy istnieje rekord bieżącego miesiąca (lub podanego jako argument RRRR-MM),
-  - czy kody serii zgadzają się z ofertą na obligacjeskarbowe.pl,
+  - czy kody serii zgadzają się z ofertą na obligacjeskarbowe.pl (strony serii /oferta/obligacje-…),
   - oprocentowanie 1. okresu, marżę, opłatę za przedterminowy wykup i cenę zamiany
-    każdej serii z listem emisyjnym (PDF, odczyt przez pdftotext),
+    każdej serii z listem emisyjnym (PDF z pola source rekordu, odczyt przez pdftotext),
   - stopę referencyjną NBP obowiązującą 1. dnia miesiąca (archiwum XML NBP) oraz to, czy dla miesięcy od 06.2022
     równa się stopie z 10. dnia roboczego przed miesiącem (od niej list liczy ROR/DOR, silnik — od nbpRef);
     różnica w kontrolowanym rekordzie = błąd, w archiwum = ostrzeżenie,
@@ -265,11 +265,18 @@ def main():
         check_gus(data, rec, month, prev)
         return report(month)
 
-    # Oferta: kody serii na stronie vs rekord
-    offer = fetch(BASE + "/oferta-obligacji/")
+    # Oferta: serwis od 12.2026 ma stronę /oferta i strony serii /oferta/obligacje-…; kod serii bierzemy ze strony serii
+    # (link „Zobacz list emisyjny” → /listy-emisyjne?id=kod albo napis „Seria KOD”) — zbiorcza strona /oferta potrafi
+    # pokazywać nieaktualny kod (np. OTS sprzedawanej 3 miesiące wcześniej)
+    offer = fetch(BASE + "/oferta")
     links = dict()
-    for path, code in re.findall(r'href="(/oferta-obligacji/obligacje-[a-z0-9-]+/([a-z]{3}\d{4})/)"', offer, re.I):
-        links[code.upper()] = path
+    for slug in sorted(set(re.findall(r'oferta/(obligacje-[a-z0-9-]+)', offer))):
+        page = fetch(f"{BASE}/oferta/{slug}")
+        m = re.search(r'listy-emisyjne\?id=([a-z]{3}\d{4})', page, re.I) or re.search(r'Seria\W{0,40}?([A-Z]{3}\d{4})', page)
+        if m:
+            links[m.group(1).upper()] = slug
+        else:
+            warns.append(f"strona {BASE}/oferta/{slug}: nie znaleziono kodu serii")
     site_codes = set(links)
     rec_codes = {s["code"] for s in rec["series"].values()}
     if site_codes != rec_codes:
@@ -280,21 +287,22 @@ def main():
     else:
         oks.append(f"serie w ofercie: {', '.join(sorted(site_codes))}")
 
-    # Listy emisyjne
+    # Listy emisyjne: PDF z pola source rekordu (strona listów serwisu ładuje je skryptem); list musi dotyczyć tej serii
     for sym, s in sorted(rec["series"].items()):
         code = s["code"]
-        path = links.get(code)
-        if not path:
+        if code not in links:
             continue
-        page = fetch(BASE + path)
-        text = None
-        for pdf in dict.fromkeys(re.findall(r'href="(/media_files/[^"]+\.pdf)"', page)):
-            t = pdf_text(fetch(BASE + pdf, binary=True))
-            if code.upper() in t.upper():
-                text = t
-                break
-        if text is None:
-            errors.append(f"{code}: nie znaleziono listu emisyjnego na stronie serii")
+        src = s.get("source")
+        if not src:
+            errors.append(f"{code}: brak linku do listu emisyjnego (source)")
+            continue
+        try:
+            text = pdf_text(fetch(src, binary=True))
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"{code}: nie udało się pobrać listu emisyjnego {src} ({e})")
+            continue
+        if code.upper() not in text.upper():
+            errors.append(f"{code}: list emisyjny {src} nie dotyczy tej serii")
             continue
         got = parse_letter(text)
         check(f"{code} oprocentowanie 1. okresu", s.get("rate1"), got["rate1"])
