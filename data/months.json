@@ -13024,13 +13024,13 @@
   "verifyNote": null
  },
  "2026-12": {
-  "changeNote": "Bez zmian względem listopada: oprocentowanie 1. okresu, marże, opłaty i ceny zamiany identyczne we wszystkich 8 seriach (nowe kody serii grudniowych; listy emisyjne nr 115–122/2026 z 18.11.2026). CPI spadł z 3,5% (X, finalny) do 3,1% (XI, szybki szacunek).",
+  "changeNote": "Bez zmian względem listopada: oprocentowanie 1. okresu, marże, opłaty i ceny zamiany identyczne we wszystkich 8 seriach (nowe kody serii grudniowych; listy emisyjne nr 115–122/2026 z 18.11.2026). CPI spadł z 3,5% (X, finalny) do 3,1% (XI, finalny).",
   "cpi": 3.1,
-  "cpiKind": "szybki szacunek",
-  "cpiNote": "GUS, szybki szacunek wskaźnika cen towarów i usług konsumpcyjnych w listopadzie 2026 (komunikat z 30.11.2026): 3,1% r/r, −0,2% m/m; wartość wg doniesień mediów cytujących GUS — tablica GUS miała w dniu aktualizacji dane tylko do 10.2026, komunikatu GUS nie udało się pobrać",
+  "cpiKind": "finalny",
+  "cpiNote": "GUS, tablica „Miesięczne wskaźniki cen towarów i usług konsumpcyjnych od 1982 roku” (odczyt finalny za listopad 2026, sprawdzone 17.12.2026): 3,1% r/r (analogiczny miesiąc poprzedniego roku = 100: 103,1), grudzień poprzedniego roku = 100: 103,1; wartość zgodna z wcześniejszym szybkim szacunkiem",
   "cpiRefMonth": "2026-11",
-  "cpiYtd": null,
-  "macroVerify": true,
+  "cpiYtd": 3.1,
+  "macroVerify": false,
   "nbpNote": "stopa referencyjna 3,75% od 5.03.2026, bez zmian (archiwum stóp NBP, static.nbp.pl, stan na 1.12.2026)",
   "nbpRef": 3.75,
   "series": {
@@ -13163,8 +13163,8 @@
     "verifyNote": null
    }
   },
-  "status": "częściowo",
-  "updatedAt": "2026-12-01",
-  "verifyNote": "CPI 3,1% (XI 2026, szybki szacunek) potwierdzone tylko w doniesieniach medialnych cytujących GUS; do sprawdzenia w komunikacie/tablicy GUS (odczyt finalny ok. 15.12.2026, wtedy też cpiYtd)."
+  "status": "zweryfikowany",
+  "updatedAt": "2026-12-17",
+  "verifyNote": null
  }
 }
